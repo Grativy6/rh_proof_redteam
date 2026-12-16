@@ -1,0 +1,102 @@
+[
+  {
+    "repository": "leanprover-community/riemann-hypothesis",
+    "revision": "9b603cc61730eda8ae8ffdc9e7360f7f80b59931",
+    "toolchain": "leanprover/lean4:v4.37.0-rc2",
+    "dependencies": {
+      "TauCeti": "36c3a6a1a733119b5df3dc6028e26d69ecca6a8c",
+      "mathlib": "a7bad5ae42e320dcf36ebf887120108d5239c727"
+    },
+    "sources": [
+      {
+        "path": "lake-manifest.json",
+        "sha256": "17610c8e09e74dad8ed5045a15ef5fb270404ad58ebe49afa42fd6162c703518"
+      },
+      {
+        "path": "lean-toolchain",
+        "sha256": "dd887f346b2068798cec33dc94cd7c82c7c461a4e01f57dcc353f35f8a565c24"
+      },
+      {
+        "path": "src/Main.lean",
+        "sha256": "e4d325c79161a56f015d4f327000644e1af4ff7a293d138fb069cc34ce0a990e"
+      },
+      {
+        "path": "src/New/Determinant/Twist/LongForms.lean",
+        "sha256": "2297b2c52d585baa70afe5f6ff1733d19871db2c6c0269fee958dba0818d05d5"
+      },
+      {
+        "path": "src/New/Reduction/Data/AdmissibleData.lean",
+        "sha256": "91c91e6d12278dfae1a709a97a18182027fd53483d27b424249ffb20ba7e3720"
+      },
+      {
+        "path": "src/New/Reduction/Data/Existence.lean",
+        "sha256": "b5696c78f93de148a6e4dc9d2e3f694e433f82fb705a13503873f171a1a06aea"
+      },
+      {
+        "path": "src/New/Reduction/MainInequality.lean",
+        "sha256": "cf4608ee4252bf7632b12d36e4ab5c653157794e5fe6af4ab7d2a22aebc9ca3e"
+      },
+      {
+        "path": "src/New/Reduction/OneSidedBound.lean",
+        "sha256": "7590b0c37c78c4f2cbde7b92cdff78ae75f86aa1e7633a1a32c5c3fa2aa08699"
+      },
+      {
+        "path": "src/New/Reduction/PrimeSums.lean",
+        "sha256": "7e5cacb3e67a9c641e9a77fdcc77c8b641100eef996ba36ea3890602fd0c069e"
+      },
+      {
+        "path": "src/New/Reduction/ShortAndEnough.lean",
+        "sha256": "2b8217a9b4e3e88b23cb6570aabfc45bf1ee069f9f46c6325f533422ea77079c"
+      },
+      {
+        "path": "src/New/Reduction/Zeros/Criterion.lean",
+        "sha256": "8989a2998de426fc52937a31860f18c7b70e282a053d1533dd285760706864c1"
+      }
+    ]
+  },
+  {
+    "repository": "Grativy6/lean-peaches",
+    "revision": "d3430071bf481db836d098d479ef642915faedc8",
+    "toolchain": "leanprover/lean4:v4.37.0-rc1",
+    "dependencies": {
+      "TauCeti": "1fb0789b2d6f20cffded6f99a9f4739c45dbb791",
+      "mathlib": "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+    },
+    "sources": [
+      {
+        "path": "BOARD-TRANSLATION.md",
+        "sha256": "cf44d87bbce1e2d6cab1b75395b08e167bafff4d2f3c966e087bfe7bd97c19ce"
+      },
+      {
+        "path": "New/Reduction/MainInequality.lean",
+        "sha256": "8e068fd44cd0c5fa144077ee9d6acf08ccf458c0f7ddf3baf657bf01f4ae9be2"
+      },
+      {
+        "path": "RECONSTRUCTION.md",
+        "sha256": "4b33e55b8837404018e1fb4aca9c6da1d2be352cd250ffe86d4f5dfe475bb7ef"
+      },
+      {
+        "path": "lake-manifest.json",
+        "sha256": "1b87a069518c633b2bbbe60759caca778216f59a1a17620d6a515f0499644e40"
+      },
+      {
+        "path": "lean-toolchain",
+        "sha256": "f11739c25d1640e2b3fda8a98af6d64e97d7b2b1c99840535587a9079b3afee7"
+      }
+    ]
+  },
+  {
+    "repository": "Grativy6/clean-peaches",
+    "revision": "bd134aca92a3688b6ffb92d00bb3fa4daac3e0c4",
+    "sources": [
+      {
+        "path": "gaps.py",
+        "sha256": "0e36d0fc204a209169a090670cb479e83beeac616fd9f75567c8164746064a6b"
+      },
+      {
+        "path": "pilots/math-shelf/README.md",
+        "sha256": "31e818a4d9d177342311f8faaacd29d9da7e777bb1abd41acbc859c4cff9d982"
+      }
+    ]
+  }
+]

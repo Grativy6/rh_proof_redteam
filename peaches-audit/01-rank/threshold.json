@@ -1,0 +1,36 @@
+{
+  "questions": [
+    "half",
+    "seven-eighths",
+    "within-56"
+  ],
+  "states": [
+    {
+      "id": "N56-n49",
+      "reading": "55n>=48N=yes",
+      "answers": {
+        "half": "yes",
+        "seven-eighths": "yes",
+        "within-56": "yes"
+      }
+    },
+    {
+      "id": "N56-n48",
+      "reading": "55n>=48N=no",
+      "answers": {
+        "half": "yes",
+        "seven-eighths": "no",
+        "within-56": "no"
+      }
+    },
+    {
+      "id": "N55-n48",
+      "reading": "55n>=48N=yes",
+      "answers": {
+        "half": "yes",
+        "seven-eighths": "no",
+        "within-56": "yes"
+      }
+    }
+  ]
+}
