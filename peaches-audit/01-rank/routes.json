@@ -1,0 +1,37 @@
+{
+  "question": "Can this one family pay for the final remainder bound?",
+  "scope": "One fixed set of data and one family. Two sufficient scalar arguments, all base signs assumed.",
+  "routes": [
+    [
+      "same family",
+      "at least half",
+      "double error fits"
+    ],
+    [
+      "same family",
+      "at least seven eighths",
+      "index bound",
+      "log at least 56"
+    ]
+  ],
+  "known": [
+    "same family",
+    "at least half",
+    "index bound",
+    "log at least 56"
+  ],
+  "sources": {
+    "Tighter rank estimate": [
+      "at least seven eighths"
+    ],
+    "Larger error allowance": [
+      "double error fits"
+    ],
+    "Family identifier": [
+      "same family"
+    ],
+    "Chain length": [
+      "dyadic m"
+    ]
+  }
+}
