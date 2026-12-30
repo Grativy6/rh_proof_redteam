@@ -19,11 +19,17 @@ theorem iUsedLeanToProveRH : RiemannHypothesis = RiemannHypothesis :=
 
 example : False = False := bothSwitchesAgree False
 
--- The joke only passes if offering that result as a proof of RH fails.
-example : True := by
-  fail_if_success
-    have _ : RiemannHypothesis := iUsedLeanToProveRH
-  trivial
+-- Bare controls. The replay also runs these unguarded and keeps the evidence.
+/--
+error: Type mismatch
+  iUsedLeanToProveRH
+has type
+  RiemannHypothesis = RiemannHypothesis
+but is expected to have type
+  RiemannHypothesis
+-/
+#guard_msgs in
+example : RiemannHypothesis := iUsedLeanToProveRH
 
 #check iUsedLeanToProveRH
 #print axioms certificate

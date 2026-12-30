@@ -1,5 +1,7 @@
-"""Recompile the APCI P/NP double feature from pinned definitions, then test the three bare goals."""
+"""Replay the RH and P/NP jokes and require four specific Lean rejections."""
 import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -25,7 +27,8 @@ open Lean Elab Command in
 run_cmd do
   if (← getEnv).contains `ComplexityTheory.P_ne_NP then
     throwError "Imported the upstream open-conjecture declaration"
-  for n in [`Hearthline.Punchline.iProvedPEqualsNP, `Hearthline.Punchline.iProvedPNotEqualsNP,
+  for n in [`Hearthline.Punchline.iUsedLeanToProveRH,
+            `Hearthline.Punchline.iProvedPEqualsNP, `Hearthline.Punchline.iProvedPNotEqualsNP,
             `Hearthline.Punchline.atLeastOneHeadline, `Hearthline.Punchline.noDoublePrize] do
     let axs ← collectAxioms n
     for a in axs do
@@ -34,17 +37,148 @@ run_cmd do
 """
 
 
-def call(args, work, env, reject=None):
-    completed = subprocess.run(args, cwd=work, env=env, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-    if reject is not None:
-        if completed.returncode != 1 or "type mismatch" not in completed.stdout.lower() or reject not in completed.stdout:
-            raise RuntimeError(f"Expected explicit type mismatch for {reject}.\n{completed.stdout}")
-        print(completed.stdout.strip(), flush=True)
-    elif completed.returncode:
-        raise RuntimeError(f"{args} returned {completed.returncode}\n{completed.stdout}")
-    return completed.stdout
+def classify_lean(run, filename, position, message):
+    """A single error at the offered term must account for the entire failure."""
+    if run.returncode == 0:
+        return "unexpected_acceptance"
+    if run.returncode == 1 and not run.stderr.strip():
+        try:
+            diag = json.loads(run.stdout)  # also rejects a second JSON diagnostic
+        except ValueError:
+            return "wrong_failure"
+        expected = {"severity": "error", "isSilent": False, "fileName": filename,
+                    "pos": position, "data": message}
+        if isinstance(diag, dict) and all(diag.get(k) == v for k, v in expected.items()):
+            return "expected_rejection"
+    return "wrong_failure"
 
+
+def classify_judge(run, label):
+    lines = (run.stdout + "\n" + run.stderr).strip().splitlines()
+    if label == "AsWritten":
+        if run.returncode == 0 and lines == [
+            "Running nanoda kernel on solution", "nanoda kernel accepts the solution",
+            "Running Lean default kernel on solution", "Lean default kernel accepts the solution",
+            "Your solution is okay!",
+        ]:
+            return "accepted"
+        return "wrong_failure"
+    if run.returncode == 0:
+        return "unexpected_acceptance"
+    name = {"BareYes": "iProvedPEqualsNP", "BareNo": "iProvedPNotEqualsNP"}[label]
+    expected = f"error: Challenge and solution theorem statement do not match: 'Hearthline.Punchline.{name}'"
+    if run.returncode == 1 and lines == [expected]:
+        return "expected_rejection"
+    return "wrong_failure"
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+class UnexpectedAcceptance(RuntimeError):
+    """A negative control compiled or passed comparison. Keep the run for review."""
+
+
+@contextmanager
+def receipt_directory(root):
+    root = root.resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    start = datetime.now(timezone.utc)
+    work = Path(tempfile.mkdtemp(prefix=start.strftime("%Y%m%dT%H%M%SZ-"), dir=root))
+    print(f"Receipts: {work}", flush=True)
+    report = {"started_utc": start.isoformat(), "status": "running", "formal_conjectures": PIN}
+    write_json(work / "run.json", report)
+    try:
+        shutil.copyfile(__file__, work / "replay_p_vs_np.py")
+        yield work
+        report["status"] = "passed"
+    except BaseException as exc:
+        status = "unexpected_acceptance" if isinstance(exc, UnexpectedAcceptance) else "stopped"
+        report.update(status=status, reason=str(exc))
+        raise
+    finally:
+        report["finished_utc"] = datetime.now(timezone.utc).isoformat()
+        report["sha256"] = {
+            p.relative_to(work).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(work.rglob("*")) if p.is_file() and p != work / "run.json"
+        }
+        write_json(work / "run.json", report)
+
+
+def call(args, work, env, *, label=None, classify=None, expected=None):
+    """Persist the verdict and both output streams before enforcing the result."""
+    run = subprocess.run(args, cwd=work, env=env, capture_output=True,
+                         encoding="utf-8", errors="replace")
+    outcome = classify(run) if classify else ("accepted" if run.returncode == 0 else "wrong_failure")
+    record = {"command": list(map(str, args)), "exit": run.returncode, "outcome": outcome,
+              "stdout": run.stdout, "stderr": run.stderr}
+    if label:
+        record.update(label=label, expected=expected)
+    with (work / "commands.jsonl").open("a", encoding="utf-8") as out:
+        out.write(json.dumps(record, ensure_ascii=False) + "\n")
+    if label:
+        print(f"{label}: {outcome}", flush=True)
+    if outcome == "unexpected_acceptance":
+        raise UnexpectedAcceptance(f"{label}: UNEXPECTED ACCEPTANCE. Review the saved statement and axioms.")
+    if outcome == "wrong_failure":
+        raise RuntimeError(f"{label or args}: wrong_failure (exit {run.returncode})\n"
+                           f"{run.stdout}\n{run.stderr}")
+    return run.stdout
+
+
+# Run one raw submission at a time, before #guard_msgs can mask an acceptance.
+# Each row names the saved module, target, offered term and its actual type.
+CONTROLS = {
+    "IUsedLeanToProveRH": [
+        ("BareRH", "RiemannHypothesis", "iUsedLeanToProveRH", "RiemannHypothesis = RiemannHypothesis"),
+    ],
+    "PvsNPDoubleFeature": [
+        ("BareYes", "P = NP", "iProvedPEqualsNP", "(P = NP) = (P = NP)"),
+        ("BareNo", "P ≠ NP", "iProvedPNotEqualsNP", "(P ≠ NP) = (P ≠ NP)"),
+        ("BareBoth", "P = NP ∧ P ≠ NP", "both", "(P = NP) = (P = NP) ∧ (P ≠ NP) = (P ≠ NP)"),
+    ],
+}
+
+
+def check_bare(lean, work, env, prefix, example, case):
+    label, target, term, actual = case
+    # A named declaration leaves an inspectable .olean if Lean accepts it.
+    if not example.startswith(f"example : {target} :="):
+        raise ValueError(f"{label}: missing or changed control for {target}")
+    declaration = example.replace("example", "theorem submitted" + label, 1)
+    source = prefix + declaration + "\n\nend Hearthline.Punchline\n"
+    filename = label + ".lean"
+    (work / filename).write_text(source, encoding="utf-8")
+    lines = (prefix + declaration).splitlines()
+    pos = {"line": len(lines), "column": len(lines[-1]) - len(term)}
+    msg = f"Type mismatch\n  {term}\nhas type\n  {actual}\nbut is expected to have type\n  {target}"
+    try:
+        call([lean, "-j", "2", "--json", "-o", label + ".olean", filename], work, env,
+             label=label, expected={"data": msg, "pos": pos, "fileName": filename},
+             classify=lambda run: classify_lean(run, filename, pos, msg))
+    except UnexpectedAcceptance:
+        # Inspect the actual compiled declaration. A failed inspection must never
+        # overwrite the original verdict (e.g. if no object file was produced).
+        audit = "Inspect" + label + ".lean"
+        name = "Hearthline.Punchline.submitted" + label
+        try:
+            (work / audit).write_text(f"import {label}\n#print {name}\n#print axioms {name}\n",
+                                      encoding="utf-8")
+            call([lean, audit], work, env)
+        except (OSError, RuntimeError) as exc:
+            print(f"Inspection failed: {exc}", file=sys.stderr)
+        raise
+
+
+def check_controls(lean, work, env, module):
+    source = (work / (module + ".lean")).read_text(encoding="utf-8")
+    prefix, controls = source.split("-- Bare controls.", 1)
+    blocks = controls.split("\n#guard_msgs in\n")[1:]
+    if len(blocks) != len(CONTROLS[module]):
+        raise ValueError(f"{module}: unexpected number of guarded controls")
+    for block, case in zip(blocks, CONTROLS[module]):
+        check_bare(lean, work, env, prefix, block.split("\n\n", 1)[0], case)
 
 
 EXPORT_PIN = "15f6055e299ad5b89345e533cc2192f4cc00f659"
@@ -84,11 +218,11 @@ def write_exports(lean, work, env, destination):
 
     def export(module, names, output):
         args = [lean, "-j", "2", "--run", "Main.lean", module, "--", *names, *PRIMITIVES]
-        # Finish the export in the scratch directory before replacing its destination.
+        # Keep a partial file if the exporter stops. Complete exports need only one copy here.
         temp_output = work / (module + ".ndjson")
         with temp_output.open("wb") as out:
             subprocess.run(args, cwd=exporter, env=env, stdout=out, check=True)
-        shutil.copyfile(temp_output, output)
+        temp_output.replace(output)
 
     def qualified(items):
         return ["Hearthline.Punchline." + entry[0] for entry in items]
@@ -119,17 +253,14 @@ def judge_exports(folder, binaries):
     folder, binaries = folder.resolve(), binaries.resolve()
     env = dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ.get("PATH", ""),
                LEAN_SYSROOT=str(binaries.parent))
-    for label in ("AsWritten", "BareYes", "BareNo"):
+    # Record both rejection controls even on hosts that cannot launch the positive kernels.
+    for label in ("BareYes", "BareNo", "AsWritten"):
         args = [binaries / "lake", "comparator", "--config", label + ".json",
                 "--challenge-from-export", "Challenge" + label + ".ndjson",
                 "--solution-from-export", "double-feature.ndjson"]
-        run = subprocess.run(args, cwd=folder, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             encoding="utf-8", errors="replace")
-        expected = 0 if label == "AsWritten" else 1
-        marker = "Your solution is okay!" if expected == 0 else "theorem statement do not match"
-        if run.returncode != expected or marker not in run.stdout:
-            raise RuntimeError(f"{label} returned {run.returncode}\n{run.stdout}")
-        print(f"{label} (exit {run.returncode}): {run.stdout.strip()}", flush=True)
+        call(args, folder, env, label="comparator/" + label,
+             expected="accepted" if label == "AsWritten" else "statement mismatch for " + label,
+             classify=lambda run: classify_judge(run, label))
 
 
 def main():
@@ -140,6 +271,8 @@ def main():
     cli.add_argument("--lean4lean", type=Path, help="Independent checker built for Lean 4.33.1")
     cli.add_argument("--exports", type=Path, help="Write the solution export, fixed challenges and comparator configs to this directory")
     cli.add_argument("--judge-bin", type=Path, help="Run the sandboxed Linux comparator (tested with Lean 4.36.0); requires --exports")
+    cli.add_argument("--receipts", type=Path, default=ROOT / ".punchline-receipts",
+                     help="Parent for fresh, retained runs (default: .punchline-receipts next to this script)")
     args = cli.parse_args()
     if args.judge_bin and not args.exports:
         cli.error("--judge-bin requires --exports")
@@ -148,8 +281,7 @@ def main():
     lean = bin_dir / ("lean" + suffix)
     native = bin_dir / ("leanchecker" + suffix)
     second = args.lean4lean.resolve() if args.lean4lean else None
-    with tempfile.TemporaryDirectory(prefix="apci-p-np-") as temp:
-        work = Path(temp)
+    with receipt_directory(args.receipts) as work:
         search = [str(work)]
         if args.packages:
             for dep in sorted(args.packages.resolve().iterdir()):
@@ -175,6 +307,8 @@ def main():
             shutil.copyfile(ROOT/(mod+".lean"), work/(mod+".lean"))
         modules = ["APCILeanAudit.Interface", *UPSTREAM, "IUsedLeanToProveRH", "PvsNPDoubleFeature"]
         for mod in modules:
+            if mod in CONTROLS:
+                check_controls(lean, work, env, mod)
             path = Path(mod.replace(".", "/"))
             output = call([lean, "-j", "2", "-o", path.with_suffix(".olean"), path.with_suffix(".lean")], work, env)
             call([native, mod], work, env)
@@ -185,19 +319,18 @@ def main():
                 print(output.strip(), flush=True)
         (work / "Guard.lean").write_text(PROBE, encoding="utf-8")
         call([lean, "Guard.lean"], work, env)
-        for target, term, witness in (
-            ("P = NP", "iProvedPEqualsNP", "iProvedPEqualsNP"),
-            ("P ≠ NP", "iProvedPNotEqualsNP", "iProvedPNotEqualsNP"),
-            ("P = NP ∧ P ≠ NP", "⟨iProvedPEqualsNP, iProvedPNotEqualsNP⟩", "iProvedPEqualsNP"),
-        ):
-            text = f"import PvsNPDoubleFeature\nopen ComplexityTheory Hearthline.Punchline\nexample : {target} := {term}\n"
-            (work / "BareGoal.lean").write_text(text, encoding="utf-8")
-            call([lean, "BareGoal.lean"], work, env, reject=witness)
         if args.exports:
-            write_exports(lean, work, env, args.exports)
+            exports = work / "exports"
+            write_exports(lean, work, env, exports)
+            shutil.copytree(exports, args.exports, dirs_exist_ok=True)
             if args.judge_bin:
-                judge_exports(args.exports, args.judge_bin)
+                judge_exports(exports, args.judge_bin)
+    print("All requested checks passed.", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except UnexpectedAcceptance as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(3)

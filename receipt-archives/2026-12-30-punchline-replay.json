@@ -1,0 +1,160 @@
+{
+  "scope": "Four negative controls on the RH and P/NP self-equalities. Source replay and optional export judge ran separately.",
+  "started_utc": "2026-12-30T11:52:51.264867+00:00",
+  "source_replay": "passed",
+  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "formal_conjectures": "86a2f58a4d7a3a0637d15d5b2ce627592b54b956",
+  "lean4lean": "67f63b0c818920dfaed2ad07ccff187a6a8fe1e3",
+  "exporter": "15f6055e299ad5b89345e533cc2192f4cc00f659",
+  "sha256": {
+    "replay_p_vs_np.py": "9bcd08471efd0862413c3fcb124c56be467c28191c24ac7b0f28c3cbfe519d45",
+    "IUsedLeanToProveRH.lean": "188959e3e976d518c3397d98a188dc0123815f3752b82bec7fe9bc4258d84384",
+    "PvsNPDoubleFeature.lean": "f7426167b939627316fe06d32bfdad2c2f41124f1185e80f2058cf8cc44489b1",
+    "APCILeanAudit/Interface.lean": "94a81ed49c32457bf40404200f8632edee1bee1784080efbaa0ae02c244f7ab4",
+    "Guard.lean": "4e81c353ec617cd764993a836b3449e4845f683c5abbcfd4aee196c7df52bf0b"
+  },
+  "compiled_module_exit_codes": {
+    "APCILeanAudit.Interface": {
+      "compile": 0,
+      "native": 0,
+      "independent": 0
+    },
+    "FormalConjecturesForMathlib.Computability.BitstringEncoding": {
+      "compile": 0,
+      "native": 0,
+      "independent": 0
+    },
+    "FormalConjecturesForMathlib.Computability.Complexity": {
+      "compile": 0,
+      "native": 0,
+      "independent": 0
+    },
+    "IUsedLeanToProveRH": {
+      "compile": 0,
+      "native": 0,
+      "independent": 0
+    },
+    "PvsNPDoubleFeature": {
+      "compile": 0,
+      "native": 0,
+      "independent": 0
+    }
+  },
+  "controls": {
+    "BareRH": {
+      "exit": 1,
+      "outcome": "expected_rejection",
+      "file": "BareRH.lean",
+      "source_sha256": "6fa93c064cf0fa7f8e0b449f60c02329814e9059ac3c31bf20803e650b933f45",
+      "pos": {
+        "column": 47,
+        "line": 22
+      },
+      "data": "Type mismatch\n  iUsedLeanToProveRH\nhas type\n  RiemannHypothesis = RiemannHypothesis\nbut is expected to have type\n  RiemannHypothesis"
+    },
+    "BareYes": {
+      "exit": 1,
+      "outcome": "expected_rejection",
+      "file": "BareYes.lean",
+      "source_sha256": "816b49a6cc146fe29c7cfa5208e4c2ed31ee4ed575787a0654f23b8fe9e30d26",
+      "pos": {
+        "column": 37,
+        "line": 21
+      },
+      "data": "Type mismatch\n  iProvedPEqualsNP\nhas type\n  (P = NP) = (P = NP)\nbut is expected to have type\n  P = NP"
+    },
+    "BareNo": {
+      "exit": 1,
+      "outcome": "expected_rejection",
+      "file": "BareNo.lean",
+      "source_sha256": "05024b192ca8ba28453cd0be055c0d41be948b79d045056eca54446c78ae681e",
+      "pos": {
+        "column": 36,
+        "line": 21
+      },
+      "data": "Type mismatch\n  iProvedPNotEqualsNP\nhas type\n  (P ≠ NP) = (P ≠ NP)\nbut is expected to have type\n  P ≠ NP"
+    },
+    "BareBoth": {
+      "exit": 1,
+      "outcome": "expected_rejection",
+      "file": "BareBoth.lean",
+      "source_sha256": "37d79dc750babec0fec5dc262efb8b3bfbf475b3a38c23243e91084154702d5b",
+      "pos": {
+        "column": 2,
+        "line": 23
+      },
+      "data": "Type mismatch\n  both\nhas type\n  (P = NP) = (P = NP) ∧ (P ≠ NP) = (P ≠ NP)\nbut is expected to have type\n  P = NP ∧ P ≠ NP"
+    }
+  },
+  "axiom_guard_exit": 0,
+  "regenerated_export_sha256": {
+    "ChallengeAsWritten.ndjson": "f9c3af5d2e9e72f48d6d40fa15306b54174c3a65767e392b553849d02382ea3a",
+    "ChallengeBareNo.ndjson": "e6b7959c7fffcc0adc9a55325cfd21d8f565df31f7e5dad0888b1af1984a7c1c",
+    "ChallengeBareYes.ndjson": "6707f1f163486b2477ecaf8d7e3fa92ed80ad79300a0ab3c4bf113d503be7788",
+    "double-feature.ndjson": "2515a39d97e61c1b0d1fb4e09e1a2f4e569947a08d2cb2bc7d4be94c55ebda20"
+  },
+  "all_four_match_2026_11_24": true,
+  "independent_nanoda": {
+    "version": "0.4.17",
+    "permitted_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "result": "Checked 2541 declarations with no errors"
+  },
+  "linux_comparator_4_36_0": {
+    "status": "incomplete",
+    "reason": "Bubblewrap could not create the network socket needed to start the positive sandbox. Both negative comparisons ran before kernel launch.",
+    "checks": {
+      "comparator/BareYes": {
+        "exit": 1,
+        "outcome": "expected_rejection",
+        "stdout": "",
+        "stderr": "error: Challenge and solution theorem statement do not match: 'Hearthline.Punchline.iProvedPEqualsNP'\n"
+      },
+      "comparator/BareNo": {
+        "exit": 1,
+        "outcome": "expected_rejection",
+        "stdout": "",
+        "stderr": "error: Challenge and solution theorem statement do not match: 'Hearthline.Punchline.iProvedPNotEqualsNP'\n"
+      },
+      "comparator/AsWritten": {
+        "exit": 1,
+        "outcome": "wrong_failure",
+        "stdout": "Running nanoda kernel on solution\nnanoda kernel rejected the solution\nRunning Lean default kernel on solution\nLean default kernel rejected the solution\n",
+        "stderr": "bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted\nbwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted\nerror: nanoda exited with 1\n"
+      }
+    }
+  },
+  "disposable_mutations": {
+    "unknown_identifier": {
+      "edit": "example : RiemannHypothesis := iUsedLeanToProveRH_typo",
+      "lean_exit": 1,
+      "outcome": "wrong_failure",
+      "replay_exit": 1,
+      "diagnostic": "Unknown identifier `iUsedLeanToProveRH_typo`"
+    },
+    "placeholder": {
+      "edit": "example : RiemannHypothesis := by sorry",
+      "lean_exit": 0,
+      "outcome": "unexpected_acceptance",
+      "replay_exit": 3,
+      "diagnostic": "declaration uses `sorry`",
+      "inspection": [
+        "theorem Hearthline.Punchline.submittedBareRH : RiemannHypothesis :=",
+        "sorry",
+        "'Hearthline.Punchline.submittedBareRH' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+      ],
+      "retained_object_sha256": "fd703a1ed121b9577fcbd9374dffbb80967d4b4602c08a8418d57c11a57cbef4"
+    }
+  },
+  "tests": {
+    "test_punchline.py": {
+      "passed": 6,
+      "skipped": 0,
+      "sha256": "d1f2b5b0308450f38e8d084a6912fd6da79ead439e806e23f8a0df5501121e59"
+    }
+  }
+}

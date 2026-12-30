@@ -90,6 +90,8 @@ The [X-files comparison](receipt-archives/2026-11-24-the-x-files-model-and-the-a
 
 **P = NP. Also, P ≠ NP.** Chris’s [double-feature joke](receipt-archives/2026-11-24-p-vs-np-double-feature.md) uses the published complexity-class definitions on exactly the RH release’s Lean and Mathlib pins. The sandboxed judge accepts both APCI self-equalities and rejects each bare headline. The [replay bundle](receipt-archives/p-vs-np-comparator-exports.tar.xz) contains the inputs for all three comparisons.
 
+**What if it passes?** The [four negative controls](receipt-archives/punchline-checks.md) require the precise mismatch for RH, P = NP, P ≠ NP and the pair. An unexpected acceptance stops the replay and saves the evidence for inspection. [December replay](receipt-archives/2026-12-30-punchline-replay.json)
+
 **An actual failed window.** A quadratic character on the zeta fields needs different local corrections at the two places above 2. The resulting order-two class first passes both conditions with coefficients of order four. It exceeds the published *pointwise* budget on a certified interval. The eventual theorem puts its prime-size guard after the choice of $\epsilon$, and we checked exactly how that guard pays for this contribution. [The class, counterexample and quantifiers](receipt-archives/2026-11-24-dyadic-class-enters-late.md) · [Prime and cocycle certificate](receipt-archives/check_dyadic_window_class.py) · [Follow it into the cyclotomic tower](receipt-archives/2026-11-24-dyadic-class-in-the-tower.md)
 
 The preceding [relative prime-count test](receipt-archives/2026-11-24-relative-prime-count.md) matches an independent 2021 estimate to the near-cancelling progression and checks smoothing and prime-power removal in the release.

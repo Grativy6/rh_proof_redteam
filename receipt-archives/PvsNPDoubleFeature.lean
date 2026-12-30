@@ -18,14 +18,42 @@ theorem atLeastOneHeadline : P = NP ∨ P ≠ NP :=
 theorem noDoublePrize : ¬ (P = NP ∧ P ≠ NP) :=
   fun ⟨yes, no⟩ => no yes
 
-example : True := by
-  fail_if_success
-    have _ : P = NP := iProvedPEqualsNP
-  fail_if_success
-    have _ : P ≠ NP := iProvedPNotEqualsNP
-  fail_if_success
-    have _ : P = NP ∧ P ≠ NP := ⟨iProvedPEqualsNP, iProvedPNotEqualsNP⟩
-  trivial
+-- Bare controls. The replay also runs these unguarded and keeps the evidence.
+/--
+error: Type mismatch
+  iProvedPEqualsNP
+has type
+  (P = NP) = (P = NP)
+but is expected to have type
+  P = NP
+-/
+#guard_msgs in
+example : P = NP := iProvedPEqualsNP
+
+/--
+error: Type mismatch
+  iProvedPNotEqualsNP
+has type
+  (P ≠ NP) = (P ≠ NP)
+but is expected to have type
+  P ≠ NP
+-/
+#guard_msgs in
+example : P ≠ NP := iProvedPNotEqualsNP
+
+-- Infer the pair first. Checking a tuple against the goal can stop at its first field.
+/--
+error: Type mismatch
+  both
+has type
+  (P = NP) = (P = NP) ∧ (P ≠ NP) = (P ≠ NP)
+but is expected to have type
+  P = NP ∧ P ≠ NP
+-/
+#guard_msgs in
+example : P = NP ∧ P ≠ NP :=
+  let both := And.intro iProvedPEqualsNP iProvedPNotEqualsNP
+  both
 
 #check iProvedPEqualsNP
 #check iProvedPNotEqualsNP
